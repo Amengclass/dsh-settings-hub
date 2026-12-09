@@ -90,7 +90,13 @@ const fakeReact = {
 const fakeRequire = (id) => {
   if (id === "react") return fakeReact;
   if (id === "react/jsx-runtime") return { jsx: () => ({}), jsxs: () => ({}), Fragment: "Fragment" };
-  // 宿主侧 UI 包：工厂里可能 class extends 其中某个导出，用 Proxy 兜底成可继承的类
+  if (id === "react-dom") return { createPortal: (node) => node };
+  // Host UI packages: the factory may call a hook export or extend an exported
+  // class, so primitives need a callable-and-constructable stand-in.
+  if (id === "@deepseek-ai/dsh-client-ui-primitives") {
+    const hostExport = function HostExport() {};
+    return new Proxy({}, { get: () => hostExport });
+  }
   if (id.startsWith("@deepseek-ai/")) return new Proxy({}, { get: () => class HostExport {} });
   throw new Error("unexpected require: " + id);
 };
