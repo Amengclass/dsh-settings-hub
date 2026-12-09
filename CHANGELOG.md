@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.2.4
+
+### Fixed
+
+- **窄窗口 / 侧栏收起时设置弹层被裁剪**：弹层原来直接渲染在 `sidebar.settings` 槽位内，`position: fixed` 会以带 `transform` 的侧栏列为包含块，再被 `overflow: hidden` 裁到侧栏宽度（实测 703px 下只剩 52px，聊天区盖在上面）。改为使用 `react-dom` 的 `createPortal` 挂到 `document.body`，不再受侧栏变换或裁剪影响。
+- **缺少焦点陷阱与 Escape 关闭**：弹层现在调用官方 `useModalLayer(panelRef, true, onClose)`，由 DSH 统一处理焦点进入/循环、Escape 关闭和焦点恢复；对话框本身加 `tabIndex: -1`。
+
 ## 0.2.3
 
 ### Changed
